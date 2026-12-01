@@ -5,7 +5,7 @@
 // @author       MECH2
 // @match        http://mec2.childcare.dhs.state.mn.us/*
 // @match        https://mec2.childcare.dhs.state.mn.us/*
-// @version      0.6.73
+// @version      0.6.74
 // ==/UserScript==
 /* globals jQuery */
 
@@ -148,7 +148,7 @@ const dateFuncs = {
         dateFormat = dateFormat.toLowerCase()
         switch (dateFormat) {
             case "inputelement": return dateVal.toLocaleDateString('en-CA');
-            case "utc": return Date.UTC(dateVal.getFullYear(), dateVal.getMonth(), dateVal.getDay());
+            case "utc": return Date.UTC(dateVal.getFullYear(), dateVal.getMonth(), dateVal.getDate());
             case "mdyy": return dateVal.toLocaleDateString(undefined, { year: "2-digit", month: "numeric", day: "numeric" });
             case "mdyyyy": return dateVal.toLocaleDateString(undefined, { year: "numeric", month: "numeric", day: "numeric" });
             case "mmddyy": return dateVal.toLocaleDateString(undefined, { year: "2-digit", month: "2-digit", day: "2-digit" });
@@ -989,19 +989,6 @@ const doChange = (element) => { element = sanitize.query(element); element?.disp
 const doClick = (element) => { element = sanitize.query(element); element?.dispatchEvent(new MouseEvent('click', { bubbles: true })) };
 const doInput = (element) => sanitize.query(element)?.dispatchEvent(new Event('input', { bubbles: true }));
 const doKeyup = (element) => sanitize.query(element)?.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
-class TrackedMutationObserver extends MutationObserver { // https://stackoverflow.com/questions/63488834/how-to-get-all-active-mutation-observers-on-page // Replace MutationObserver with TrackedMutationObserver
-    static instances = []
-    constructor(...args) { super(...args); }
-    observe(...args) {
-        super.observe(...args);
-        this.constructor.instances.push(this)
-    }
-    disconnect() {
-        super.disconnect();
-        this.constructor.instances = this.constructor.instances.filter(instance => instance !== this);
-    }
-    static getActive() { return this.instances };
-};
 const stateDataSwap = {
     stateNamesAndLetters: {
         AZ: 'Arizona', AL: 'Alabama', AK: 'Alaska', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DC: 'District of Columbia', DE: 'Delaware', FL: 'Florida',
@@ -1071,7 +1058,7 @@ function checkTablesForBlankOrNo(memberData, memberDataObject, caseMemberTableCh
 		if (noResponses.length) { caseMemberTableChildren[member].children[1].appendChild( createNewEle('span', { classList: "float-right-imp", style: "color: var(--textColorNegative);", textContent: noResponses.join(', ') }) ) };
 	};
 };
-function ifNoPersonUntabEndAndDisableChange(member, end, change='') {
+function ifNoPersonUntabEndAndReadOnlyChange(member, end, change='') {
     if (member = sanitize.query(member)) {
         sanitize.query(end).tabIndex = "-1"
         if (!change) { return };
@@ -1190,7 +1177,21 @@ function intervalCallbackLimited(callback, interval=100, x=1) {
     };
 }; // intervalCallbackLimited(() => { alert('hit') }, 1000, 10);//=> hit...hit...etc (every second, stops after 10);
 
-function unUsedFunctionCollapseArea() {
+function unusedFunctionCollapseArea() {
+// class TrackedMutationObserver extends MutationObserver { // https://stackoverflow.com/questions/63488834/how-to-get-all-active-mutation-observers-on-page // Replace MutationObserver with TrackedMutationObserver
+//     static instances = []
+//     constructor(...args) { super(...args); }
+//     observe(...args) {
+//         super.observe(...args);
+//         this.constructor.instances.push(this)
+//     }
+//     disconnect() {
+//         super.disconnect();
+//         this.constructor.instances = this.constructor.instances.filter(instance => instance !== this);
+//     }
+//     static getActive() { return this.instances };
+// };
+
 // async function multiEvalData(listArray) { // work in progress
 //     // const evalObj = {}
 //     // for await (const [index, caseNum] of listArray.entries()) {
@@ -1221,6 +1222,7 @@ function unUsedFunctionCollapseArea() {
 //         }, timeout);
 //     });
 // };
+
 // async function waitForValue(truthyCallback, interval, timeout) { // unused
 //     let value = undefined;
 //     // Simulate an async operation setting the value after some time
@@ -1249,10 +1251,12 @@ function unUsedFunctionCollapseArea() {
 //         intervalId = null;
 //     };
 // };
+
 // function triggerFnOnInputKeyupValuechanged(inputField, fn) { // unused
 //     triggerFnOnInputValuechanged(inputField)
 //     Array.from(["valuechanged", "keyup"], eventType => { inputField.addEventListener(eventType, fn) });
 // };
+
 // function triggerFnOnInputOrSelectChanged(ele) { // adds event trigger // on: input (user, program), select (program) // questionable if working //
 //     if (!ele) { return };
 //     const { get, set } = Object.getOwnPropertyDescriptor(ele.constructor.prototype, 'value');
@@ -1267,6 +1271,22 @@ function unUsedFunctionCollapseArea() {
 //     });
 //     return ele;
 // };
+
+// function copyMailing() {
+    // let providerData = document.getElementById('providerData'), providerType = providerData.children[3].firstElementChild.childNodes[2].innerText, providerName = providerData.firstElementChild.childNodes[4].innerText
+    // if ( ["Legal Non-licensed", "MN DHS Licensed Family"].includes(providerType) ) { providerName = nameFuncs.commaNameObject(providerName).full }
+    // if (document.getElementById('addrBillFormDisplay').value === "Site/Home") {
+    //     let state = stateDataSwap.swapStateNameAndAcronym(document.getElementById('mailingSiteHomeState').value)
+    //     let copyText = providerName + "\n" + document.getElementById('mailingSiteHomeStreet1').value + " " + document.getElementById('mailingSiteHomeStreet2').value + "\n" + document.getElementById('mailingSiteHomeCity').value + ", " + state + " " + document.getElementById('mailingSiteHomeZipCode').value
+    //     navigator.clipboard.writeText(copyText);
+    //     snackBar(copyText);
+    // } else {
+    //     let state = stateDataSwap.swapStateNameAndAcronym(document.getElementById('mailingState').value)
+    //     let copyText = providerName + "\n" + document.getElementById('mailingStreet1').value + " " + document.getElementById('mailingStreet2').value + "\n" + document.getElementById('mailingCity').value + ", " + state + " " + document.getElementById('mailingZipCode').value
+    //     navigator.clipboard.writeText(copyText);
+    //     snackBar(copyText);
+    // };
+// }; // unused function, designed for provider addresses;
 };
 
 function intervalCheckElementForValue({ element, interval=100, iterations=1 }) {
@@ -1331,12 +1351,12 @@ function waitForTableCells(tableStr = 'table') { // table = 'table' or '#tableId
         let waitForTable = document.querySelector('div.dataTables_scrollBody > ' + tableStr)
         if (!waitForTable) { reject("waitForTableCells: Table not found on page.") };
         if ( waitForTable?.querySelector('tbody > tr > td:nth-child(2)') ) {
-            resolve({ waitForTable, recordsFound: waitForTable?.querySelector('tbody')?.children?.length });
+            resolve({ waitForTable, recordsFound: waitForTable.querySelector('tbody').children.length });
         } else {
             const observer = new MutationObserver(mutations => {
-                if (waitForTable?.children[1]?.firstElementChild?.children) {
+                if (waitForTable?.querySelector('tbody > tr > td:nth-child(2)')) {
                     observer.disconnect();
-                    resolve({ waitForTable, recordsFound: waitForTable?.querySelector('tbody')?.children?.length });
+                    resolve({ waitForTable, recordsFound: waitForTable.querySelector('tbody').children.length });
                 };
             });
             observer.observe(document.body, { childList: true, subtree: true, });
@@ -1451,21 +1471,6 @@ function copy(clipText, sbText, sbTitle, sbAlign) {
     navigator.clipboard.writeText(clipText)
     sbText?.length > 0 && snackBar(sbText, sbTitle ?? 'notitle', sbAlign ?? 'left')
 };
-function copyMailing() {
-    // let providerData = document.getElementById('providerData'), providerType = providerData.children[3].firstElementChild.childNodes[2].innerText, providerName = providerData.firstElementChild.childNodes[4].innerText
-    // if ( ["Legal Non-licensed", "MN DHS Licensed Family"].includes(providerType) ) { providerName = nameFuncs.commaNameObject(providerName).full }
-    // if (document.getElementById('addrBillFormDisplay').value === "Site/Home") {
-    //     let state = stateDataSwap.swapStateNameAndAcronym(document.getElementById('mailingSiteHomeState').value)
-    //     let copyText = providerName + "\n" + document.getElementById('mailingSiteHomeStreet1').value + " " + document.getElementById('mailingSiteHomeStreet2').value + "\n" + document.getElementById('mailingSiteHomeCity').value + ", " + state + " " + document.getElementById('mailingSiteHomeZipCode').value
-    //     navigator.clipboard.writeText(copyText);
-    //     snackBar(copyText);
-    // } else {
-    //     let state = stateDataSwap.swapStateNameAndAcronym(document.getElementById('mailingState').value)
-    //     let copyText = providerName + "\n" + document.getElementById('mailingStreet1').value + " " + document.getElementById('mailingStreet2').value + "\n" + document.getElementById('mailingCity').value + ", " + state + " " + document.getElementById('mailingZipCode').value
-    //     navigator.clipboard.writeText(copyText);
-    //     snackBar(copyText);
-    // };
-}; // unused function, designed for provider addresses;
 async function copyFormattedHTML(formattedHTML, doSnackBar=true) {
     const htmlBlob = new Blob([formattedHTML], { type: "text/html" });
     const data = new ClipboardItem({ "text/html": htmlBlob, });
@@ -3616,7 +3621,7 @@ if (!iFramed && ( caseIdVal || "CaseApplicationInitiation.htm".includes(thisPage
     let cse = {
         eles: {
             csePriTable: document.getElementById('csePriTable'),
-            childrenTable: document.getElementById('childrenTable'),
+            // childrenTable: document.getElementById('childrenTable'),
             cseDetailsFormsCompleted: document.getElementById('cseDetailsFormsCompleted'),
             cseChildrenGridParentalStatus: document.getElementById('cseChildrenGridParentalStatus'),
         },
@@ -3625,43 +3630,43 @@ if (!iFramed && ( caseIdVal || "CaseApplicationInitiation.htm".includes(thisPage
     }
     !function autoFillFieldsForFosterChildren() {
         if (!editMode) { return };
-        cse.createdEles.fosterChildButton = createNewEle( 'button', { type: 'button', classList: 'cButton float-right-imp', tabIndex: '-1', style: 'margin-top: 5px;', id: 'fosterChild', textContent: 'Foster Child', })
+        cse.createdEles.fosterChildButton = createNewEle( 'button', { type: 'button', classList: 'cButton float-right-imp', tabIndex: '-1', style: 'margin-top: 5px;', id: 'fosterChild', textContent: 'Foster Child', title: "Auto-fills fields based on PRI being the foster parent" })
         h4objects.details.h4.insertAdjacentElement('afterend', cse.createdEles.fosterChildButton)
         cse.createdEles.fosterChildButton.addEventListener('click', () => { // auto-fill values for Foster Care children //
-            new Map([
+            Array.from([
                 [ 'csePriNewReferenceNumber', '01' ], [ 'cseDetailsFormsCompleted', 'Not Required' ], [ 'cseDetailsCooperationStatus', 'Cooperating' ],
                 [ 'cseGoodCauseClaimStatus', 'Not Claimed' ], [ 'cseChildrenGridParentalStatus', 'Parental Rights Severed' ], [ 'cseChildrenGridCustodyStatus', 'Majority of Time with Caregiver' ],
-            ]).forEach( (value, key) => {
+            ], (value, key) => {
                 let keyEle = document.getElementById(key);
-                if (keyEle) { keyEle.value = value }
+                if (keyEle) { keyEle.value = value };
             });
             let childSelect = document.getElementById('cseChildrenGridChildNewReferenceNumber')
             eleFocus( !childSelect?.value ? childSelect : gbl.save )
         });
     }();
-    !function fillChildSupportPdfForms(){
-        if (editMode) { return };
-        cse.createdEles.csFormsButton = createNewEle( 'button', { type: 'button', classList: 'cButton float-right-imp hidden', tabIndex: '-1', style: 'margin-top: 5px;', id: 'csForms', textContent: 'Generate CS Forms', })
-        h4objects.details.h4.insertAdjacentElement('afterend', cse.createdEles.csFormsButton)
-        function checkIfButtonShouldBeVisible() {
-            if (!["Yes", "Not Required"].includes(cse.eles.cseDetailsFormsCompleted?.value) && !["Parental Rights Severed", "Absent Parent  Deceased"].includes(cse.eles.cseChildrenGridParentalStatus?.value)) { cse.createdEles.csFormsButton.classList.remove('hidden') }
-            else { cse.createdEles.csFormsButton.classList.add('hidden') }
-        };
-        cse.eles.csePriTable.addEventListener('click', checkIfButtonShouldBeVisible)
-        checkIfButtonShouldBeVisible()
-        cse.createdEles.csFormsButton.addEventListener('click', () => {
-            let workerName = countyInfo.info?.workerFormName ?? countyInfo.countyInfoPrompt('Enter the case worker name as you want it to appear on forms.', 'workerFormName')
-            let workerPhone = countyInfo.info?.workerPhoneNumber ?? countyInfo.countyInfoPrompt('Enter the case worker phone number.', 'workerPhoneNumber')
-            if (!workerName || !workerPhone) { return };
-            let [, cpName, ncpName ] = cse.eles.csePriTable.querySelector('tr.selected').children
-            let childList = Array.from( cse.eles.childrenTable.querySelectorAll('tbody tr'), row => nameFuncs.toTitleCase(row.children[1].innerText) )
-            let cpInfo = nameFuncs.commaNameObject(getCleanTdText( cpName ))
-            let ncpInfoText = ncpName.textContent
-            let ncpInfo = !ncpInfoText ? { first: "", last: "" } : nameFuncs.commaNameObject( ncpInfoText )
-            const formInfo = { pdfType: "ChildSupportForms", workerName, workerPhone, caseNumber: caseIdVal, cpInfo, ncpInfo, childList };
-            window.open("https://mech2-at-github.github.io/MEC2FormFiller/?parm1=" + encodeURIComponent( (JSON.stringify(formInfo).toWellFormed() ), "_blank") );
-        });
-    }();
+    // !function fillChildSupportPdfForms(){
+    //     if (editMode) { return };
+    //     cse.createdEles.csFormsButton = createNewEle( 'button', { type: 'button', classList: 'cButton float-right-imp hidden', tabIndex: '-1', style: 'margin-top: 5px;', id: 'csForms', textContent: 'Generate CS Forms', })
+    //     h4objects.details.h4.insertAdjacentElement('afterend', cse.createdEles.csFormsButton)
+    //     function checkIfButtonShouldBeVisible() {
+    //         if (!["Yes", "Not Required"].includes(cse.eles.cseDetailsFormsCompleted?.value) && !["Parental Rights Severed", "Absent Parent  Deceased"].includes(cse.eles.cseChildrenGridParentalStatus?.value)) { cse.createdEles.csFormsButton.classList.remove('hidden') }
+    //         else { cse.createdEles.csFormsButton.classList.add('hidden') }
+    //     };
+    //     cse.eles.csePriTable.addEventListener('click', checkIfButtonShouldBeVisible)
+    //     checkIfButtonShouldBeVisible()
+    //     cse.createdEles.csFormsButton.addEventListener('click', () => {
+    //         let workerName = countyInfo.info?.workerFormName ?? countyInfo.countyInfoPrompt('Enter the case worker name as you want it to appear on forms.', 'workerFormName')
+    //         let workerPhone = countyInfo.info?.workerPhoneNumber ?? countyInfo.countyInfoPrompt('Enter the case worker phone number.', 'workerPhoneNumber')
+    //         if (!workerName || !workerPhone) { return };
+    //         let [, cpName, ncpName ] = cse.eles.csePriTable.querySelector('tr.selected').children
+    //         let childList = Array.from( cse.eles.childrenTable.querySelectorAll('tbody tr'), row => nameFuncs.toTitleCase(row.children[1].innerText) )
+    //         let cpInfo = nameFuncs.commaNameObject(getCleanTdText( cpName ))
+    //         let ncpInfoText = ncpName.textContent
+    //         let ncpInfo = !ncpInfoText ? { first: "", last: "" } : nameFuncs.commaNameObject( ncpInfoText )
+    //         const formInfo = { pdfType: "ChildSupportForms", workerName, workerPhone, caseNumber: caseIdVal, cpInfo, ncpInfo, childList };
+    //         window.open("https://mech2-at-github.github.io/MEC2FormFiller/?parm1=" + encodeURIComponent( (JSON.stringify(formInfo).toWellFormed() ), "_blank") );
+    //     });
+    // }();
     evalData().then(({ 0: memberData } = {}) => {
         let caseMemberTableChildren = cse.eles.csePriTable.querySelector('tbody').children
         let memberDataObject = {
@@ -4059,7 +4064,7 @@ if (thisPageNameHtm.indexOf("CaseEligibilityResult") !== 0) { return };
             if ( changeEvent.target.value === "Self-employment") { return }
             addValueClassdoChange(ceiEmpCountry, 'USA', false, true)
         })
-        ifNoPersonUntabEndAndDisableChange('#memberReferenceNumberNewMember', '#ceiPaymentEnd')
+        ifNoPersonUntabEndAndReadOnlyChange('#memberReferenceNumberNewMember', '#ceiPaymentEnd')
     } else if (!editMode) {
         document.getElementById('earnedIncomeMemberTable').addEventListener('click', () => checkEmploymentType() );
     };
@@ -4069,7 +4074,7 @@ if (thisPageNameHtm.indexOf("CaseEligibilityResult") !== 0) { return };
     h4objects.actualexpense.h4.click();
     if (editMode) {
         let paymentEndDate = document.getElementById('paymentEndDate')
-        ifNoPersonUntabEndAndDisableChange('#refPersonName', paymentEndDate, '#paymentChangeDate')
+        ifNoPersonUntabEndAndReadOnlyChange('#refPersonName', paymentEndDate, '#paymentChangeDate')
         paymentEndDate.addEventListener('keydown', paymentChangeRemoveTab)
         function paymentChangeRemoveTab(keydownEvent) {
             if (keydownEvent.key === "2") {
@@ -4077,7 +4082,7 @@ if (thisPageNameHtm.indexOf("CaseEligibilityResult") !== 0) { return };
                 paymentEndDate.removeEventListener('keydown', paymentChangeRemoveTab)
             }
         };
-        tempIncomes('#temporaryExpense', paymentEndDate)
+        tempIncomesToggleHotkey('#temporaryExpense', paymentEndDate)
     };
 }(); // SECTION_END Case_Expense;
 !function __CaseUnearnedIncome() {
@@ -4090,32 +4095,36 @@ if (thisPageNameHtm.indexOf("CaseEligibilityResult") !== 0) { return };
     h4objects.studentincome.h4.click();
     if (editMode) {
         let paymentEndDate = document.getElementById('paymentEndDate'), tempIncome = document.getElementById('tempIncome')
-        ifNoPersonUntabEndAndDisableChange('#memberReferenceNumberNewMember', paymentEndDate, '#paymentChangeDate')
+        ifNoPersonUntabEndAndReadOnlyChange('#memberReferenceNumberNewMember', paymentEndDate, '#paymentChangeDate')
         paymentEndDate.addEventListener('keydown', keydownEvent => { if (keydownEvent.key === "2") { document.getElementById('paymentChangeDate').tabIndex = -1 } }, { once: true } );
         document.getElementById('incomeType').addEventListener('blur', blurEvent => {
             switch (blurEvent.target.value) {
                 case "Unemployment Insurance":
-                    document.getElementById('tempIncome').value = "Yes"
+                    tempIncome.value = "Yes"
                     paymentEndDate.tabIndex = "9"
                     break;
             };
         });
-        tempIncomes(tempIncome, paymentEndDate)
+        tempIncomesToggleHotkey(tempIncome, paymentEndDate)
     };
     // if (!editMode) { // table row red word //
     //     evalData().then(({ 0: unearnedData } = {}) => {
     //     }).catch(err => { console.trace(err) });
     // }
 }(); // SECTION_END Unearned_Income;
-    function tempIncomes(tempIncomeEle, endDateEle) {
+    function tempIncomesToggleHotkey(tempIncomeEle, endDateEle) {
         tempIncomeEle = sanitize.query(tempIncomeEle)
         endDateEle = sanitize.query(endDateEle)
-        document.querySelector('.stylus')?.insertAdjacentHTML('beforeend', 'label[for=' + tempIncomeEle.id + ']:first-letter { text-decoration:underline; }')
+        if (!tempIncomeEle) { return };
+        document.querySelector('label[for=' + tempIncomeEle.id + ']').parentElement.append(createNewEle('style', { textContent: "label[for=" + tempIncomeEle.id + "]:first-letter { text-decoration:underline; } }" }))
         window.addEventListener('keydown', keydownEvent => { //Keyboard shortcut
             if (keydownEvent.altKey && keydownEvent.key === 't') {
                 keydownEvent.preventDefault()
-                if (tempIncomeEle.value === "") { tempIncomeEle.value = "Yes"; endDateEle.tabIndex = 0; }
-                else { tempIncomeEle.value = ""; endDateEle.tabIndex = -1; }
+                if (tempIncomeEle.value === "") {
+                    tempIncomeEle.value = "Yes";
+                    endDateEle.tabIndex = 0;
+                    eleFocus(endDateEle)
+                } else { tempIncomeEle.value = ""; endDateEle.tabIndex = -1; eleFocus(gbl.eles.save) }
             }
         })
     };
@@ -4123,31 +4132,37 @@ if (thisPageNameHtm.indexOf("CaseEligibilityResult") !== 0) { return };
 !function _Case_ServiceAuthorization_Copay_Pages() {
 !function __CaseCopayDistribution() {
     if (!("CaseCopayDistribution.htm").includes(thisPageNameHtm)) { return };
-    listPageLinksAndList([ { listPageParm2Col: 0, listPageLinkTo: "ProviderOverview" }, ])
-    // if (("CaseCopayDistribution.htm").includes(thisPageNameHtm)) { let overrideReason = document.getElementById('overrideReason'); focusEle = !editMode && !noResultsForCase ? '#nextDB' : '' }//!overrideReason.value ? overrideReason : "#copay" }
-    if (!editMode) { focusEle = '#nextDB'; return };
-    waitForTableCells('#providerInformationTable').then(() => {
-        let copayproviderIdVal = document.querySelector('#providerInformationTable > tbody > tr.selected > td:nth-child(1)'), overrideReason = document.getElementById('overrideReason'), recoupment = document.getElementById('recoupment'), copay = document.getElementById('copay')
-        let storedCopayInfo = sessionStorage.getItem('MECH2.copayDist.' + caseIdVal + '.' + copayproviderIdVal.textContent)
-        if (storedCopayInfo !== null) {
-            let copayDist = sanitize.json(storedCopayInfo)
-            copay.value = copayDist.copay
-            recoupment.value = copayDist.recoupment
-            overrideReason.value = copayDist.overrideReason
-            eleFocus(gbl.eles.save)
-        } else {
-            addValueClassdoChange(overrideReason, 'Copay Distribution Adjustment', 'red-outline', false)
-            eleFocus(copay)
-        };
-        gbl.eles.save.addEventListener("click", () => {
-            let copayDist = {
-                copay: copay.value,
-                recoupment: recoupment.value,
-                overrideReason: overrideReason.value,
-                copayproviderIdVal: copayproviderIdVal.textContent,
+    waitForTableCells('#providerInformationTable').then(providerTable => {
+        let providerTableTbody = providerTable.waitForTable.querySelector('tbody')
+        const waitForSelectedProviderObserver = new MutationObserver(() => {
+            let selectedProvider = providerTableTbody.querySelector('.selected')
+            if (!selectedProvider) { return };
+            waitForSelectedProviderObserver.disconnect()
+            listPageLinksAndList([ { listPageParm2Col: 0, listPageLinkTo: "ProviderOverview" }, ])
+            if (!editMode) { focusEle = '#nextDB'; return };
+            let copayproviderIdVal = document.querySelector('#providerInformationTable > tbody > tr.selected > td:nth-child(1)'), overrideReason = document.getElementById('overrideReason'), recoupment = document.getElementById('recoupment'), copay = document.getElementById('copay')
+            let storedCopayInfo = sessionStorage.getItem('MECH2.copayDist.' + caseIdVal + '.' + copayproviderIdVal.textContent)
+            if (storedCopayInfo !== null) {
+                let copayDist = sanitize.json(storedCopayInfo)
+                copay.value = copayDist.copay
+                recoupment.value = copayDist.recoupment
+                overrideReason.value = copayDist.overrideReason
+                eleFocus(gbl.eles.save)
+            } else {
+                addValueClassdoChange(overrideReason, 'Copay Distribution Adjustment', 'red-outline', false)
+                eleFocus(copay)
             };
-            sessionStorage.setItem('MECH2.copayDist.' + caseIdVal + '.' + copayDist.copayproviderIdVal, JSON.stringify(copayDist))
+            gbl.eles.save.addEventListener("click", () => {
+                let copayDist = {
+                    copay: copay.value,
+                    recoupment: recoupment.value,
+                    overrideReason: overrideReason.value,
+                    copayproviderIdVal: copayproviderIdVal.textContent,
+                };
+                sessionStorage.setItem('MECH2.copayDist.' + caseIdVal + '.' + copayDist.copayproviderIdVal, JSON.stringify(copayDist))
+            });
         });
+        waitForSelectedProviderObserver.observe(providerTableTbody, { childList: true, attributes: true, attributeFilter: ['class'], });
     });
 }(); // SECTION_END Case_Copay_Distribution;
 !function __CaseServiceAuthorizationApproval() {
@@ -6680,7 +6695,7 @@ function eleFocus(ele) {
         let popupModal = [...document.getElementsByClassName('modal')]
         if (popupModal?.length) {
             popupModal.forEach(ele => {
-                let popupModalObserver = new TrackedMutationObserver(() => { if ( ele.checkVisibility() ) { eleFocus(ele.querySelector('input')) } });
+                let popupModalObserver = new MutationObserver(() => { if ( ele.checkVisibility() ) { eleFocus(ele.querySelector('input')) } });
                 popupModalObserver.observe(ele, { attributes: true });
             });
         };
